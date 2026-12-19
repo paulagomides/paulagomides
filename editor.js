@@ -626,6 +626,8 @@
       <label>Website ID<input id="ed-u-id" value="${esc(C.estatisticas?.umamiId || "")}" placeholder="ex.: 9674665b-26f7-…"></label>
       <p class="ed-nota">Veja visitas e cliques em cloud.umami.is. Deixe vazio para desligar.</p>
       <h3>Letreiro (faixa que corre embaixo da capa)</h3>
+      <div class="ed-duplo"><label>Frase de destaque <small>português</small><input id="ed-lf-pt" value="${esc(bil(C.textos.letreiroFrase, "pt"))}"></label>
+        <label>Frase de destaque <small>inglês</small><input id="ed-lf-en" value="${esc(bil(C.textos.letreiroFrase, "en"))}"></label></div>
       <div class="ed-duplo"><label>Palavras <small>português</small><textarea id="ed-l-pt" rows="6">${esc((C.textos.letreiro || []).map((x) => bil(x, "pt")).join("\n"))}</textarea></label>
         <label>Palavras <small>inglês</small><textarea id="ed-l-en" rows="6">${esc((C.textos.letreiro || []).map((x) => bil(x, "en")).join("\n"))}</textarea></label>
         <p class="ed-nota">Uma palavra ou expressão por linha, na mesma ordem nos dois idiomas. Deixe vazio para esconder o letreiro.</p></div>
@@ -656,6 +658,8 @@
         if (uid) C.estatisticas = { umamiId: uid }; else delete C.estatisticas;
         const lpt = $("#ed-l-pt", corpo).value.split("\n").map((x) => x.trim()), len = $("#ed-l-en", corpo).value.split("\n").map((x) => x.trim());
         C.textos.letreiro = lpt.map((x, i) => (x ? fazBil(x, len[i] || "") : null)).filter(Boolean);
+        const fpt = $("#ed-lf-pt", corpo).value.trim(), fen = $("#ed-lf-en", corpo).value.trim();
+        if (fpt) C.textos.letreiroFrase = fazBil(fpt, fen); else delete C.textos.letreiroFrase;
         const cloud = $("#ed-n-cloud", corpo).value.trim(), preset = $("#ed-n-preset", corpo).value.trim();
         C.nuvem = cloud && preset ? { ...(C.nuvem || {}), cloudName: cloud, preset } : null;
         fecharPainel(); atualizar(); aviso("Informações salvas.");

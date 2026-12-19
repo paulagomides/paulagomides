@@ -16,12 +16,12 @@
       enviarEmail: "Enviar e-mail", email: "E-mail", cidade: "Cidade", copiar: "Copiar", copiado: "Copiado!", voltarTopo: "Voltar ao topo ↑",
       todos: "Todos", vazio: "Nenhum vídeo nesta categoria ainda.", assistir: "Assistir", ampliar: "Ampliar foto", contato: "Contato",
       abrirMenu: "Abrir menu", fecharMenu: "Fechar menu", assunto: "Parceria UGC", fechar: "Fechar", anterior: "Anterior", proximo: "Próximo",
-      pacoteMsg: "Olá, Paula! Vi seu portfólio e tenho interesse no pacote {p}.", filtrar: "Filtrar vídeos por nicho" },
+      pacoteMsg: "Olá, Paula! Vi seu portfólio e tenho interesse no pacote {p}.", filtrar: "Filtrar vídeos por nicho", conviteRotulo: "Pacotes" },
     en: { pular: "Skip to videos", vamosConversar: "Let’s talk", verVideos: "Watch videos", chamarWhats: "Message on WhatsApp",
       enviarEmail: "Send an email", email: "Email", cidade: "City", copiar: "Copy", copiado: "Copied!", voltarTopo: "Back to top ↑",
       todos: "All", vazio: "No videos in this category yet.", assistir: "Watch", ampliar: "Enlarge photo", contato: "Contact",
       abrirMenu: "Open menu", fecharMenu: "Close menu", assunto: "UGC partnership", fechar: "Close", anterior: "Previous", proximo: "Next",
-      pacoteMsg: "Hi Paula! I saw your portfolio and I’m interested in the {p} package.", filtrar: "Filter videos by niche" }
+      pacoteMsg: "Hi Paula! I saw your portfolio and I’m interested in the {p} package.", filtrar: "Filter videos by niche", conviteRotulo: "Packages" }
   };
 
   /* ---------- idioma ---------- */
@@ -92,9 +92,11 @@
     $("#hamburguer").setAttribute("aria-label", ui($("#gaveta").hidden ? "abrirMenu" : "fecharMenu"));
 
     // fita
+    const frase = esc(t(C.textos.letreiroFrase));
     const palavras = (C.textos.letreiro || []).map((p) => esc(t(p))).filter(Boolean);
-    $("#fita").innerHTML = palavras.length ? `<span>${palavras.map((p) => `${p} ${flor}`).join(" ")}</span>`.repeat(palavras.length < 5 ? 6 : 4) : "";
-    $(".fita").hidden = !palavras.length;
+    const bloco = (frase ? `<em class="fita__frase">${frase}</em> ${flor} ` : "") + palavras.map((p) => `<b class="fita__item">${p}</b> ${flor}`).join(" ");
+    $("#fita").innerHTML = bloco ? `<span>${bloco}</span>`.repeat(4) : "";
+    $(".fita").hidden = !bloco;
 
     // sobre
     $("#foto-sobre").src = src(C.perfil.fotoSobre);
@@ -125,7 +127,13 @@
         <a class="botao" data-pacote="${esc(P.ehBilingue(p.nome) ? p.nome.pt : p.nome)}" target="_blank" rel="noopener" href="${linkWhats(ui("pacoteMsg").replace("{p}", t(p.nome)))}"><span data-e="textos.pacoteBotao">${esc(t(C.textos.pacoteBotao))}</span></a>
       </article>`).join("");
 
+    $("#convite-pacotes").innerHTML = C.pacotes.map((p) => {
+      const nome = t(p.nome), primeiro = t(p.itens?.[0]);
+      return `<a class="convite__pacote${p.destaque ? " convite__pacote--destaque" : ""}" data-pacote="${esc(P.ehBilingue(p.nome) ? p.nome.pt : p.nome)}" data-origem="popup" target="_blank" rel="noopener" href="${linkWhats(ui("pacoteMsg").replace("{p}", nome))}"><b>${esc(nome)}</b>${primeiro ? `<small>${esc(primeiro)}</small>` : ""}</a>`;
+    }).join("");
+
     aoRolar();
+    marcarRevela();
     requestAnimationFrame(() => { const a = $("#menu a.ativo") || null; marcar(a ? a.getAttribute("href").slice(1) : idAtual); });
     P.depoisRender?.();
   }
@@ -158,6 +166,7 @@
         </button></li>`;
     }).join("");
     P.depoisVideos?.();
+    marcarRevela();
   }
   Object.assign(P, { render, renderVideos });
 
@@ -180,13 +189,60 @@
     const a = e.target.closest("a, button");
     if (!a) return;
     if (a.matches("[data-whats]")) rastrear("whatsapp", { local: a.dataset.local || "outro" });
-    else if (a.dataset.pacote) rastrear("whatsapp", { local: "pacote", pacote: a.dataset.pacote });
+    else if (a.dataset.pacote) rastrear("whatsapp", { local: a.dataset.origem || "pacote", pacote: a.dataset.pacote });
+    if (a.matches("[data-whats], [data-pacote]")) { conviteJaVisto(); if (!$("#convite").hidden) fecharConvite(); }
     else if (a.id === "link-email") rastrear("email", {});
     else if (a.id === "copiar-email") rastrear("copiar-email", {});
     else if (a.closest("#capa-redes, #contato-redes, #gaveta-redes")) rastrear("rede-social", { perfil: a.textContent.trim() });
     else if (a.dataset.filtro) rastrear("filtro-videos", { categoria: a.dataset.filtro });
     else if (a.dataset.lang) rastrear("idioma", { para: a.dataset.lang });
   }, true);
+
+  /* ---------- animações das imagens ---------- */
+  const anima = !reduzMovimento && "IntersectionObserver" in window;
+  if (anima) document.documentElement.classList.add("anima");
+  const ALVOS_REVELA = ".grade-fotos li, .sobre__foto, .pacote, .lista-servicos li, .processo li, .diferenciais > div, .fatos li";
+  const observadorRevela = anima ? new IntersectionObserver((ents) => ents.forEach((en) => {
+    if (en.isIntersecting) { (alvoDe.get(en.target) || en.target).classList.add("visivel"); observadorRevela.unobserve(en.target); }
+  }), { rootMargin: "0px 0px -8% 0px", threshold: 0.12 }) : null;
+  const alvoDe = new WeakMap(); // a foto em arco é revelada por recorte: observamos a moldura em volta dela
+  function marcarRevela() {
+    if (!anima) return;
+    $$(ALVOS_REVELA).forEach((el) => {
+      if (el.classList.contains("revela")) return;
+      el.classList.add("revela");
+      el.style.setProperty("--i", [...el.parentElement.children].indexOf(el) % 8);
+      if (P.editando) { el.classList.add("visivel"); return; }
+      const sensor = el.classList.contains("sobre__foto") ? el.parentElement : el;
+      alvoDe.set(sensor, el); observadorRevela.observe(sensor);
+    });
+  }
+  // a foto da capa desce mais devagar que a página (efeito de profundidade)
+  const fotoCapa = $(".capa__foto");
+  let pedindoQuadro = false;
+  if (anima) addEventListener("scroll", () => {
+    if (pedindoQuadro) return; pedindoQuadro = true;
+    requestAnimationFrame(() => { pedindoQuadro = false; if (scrollY < innerHeight * 1.3) fotoCapa.style.translate = `0 ${Math.round(scrollY * 0.14)}px`; });
+  }, { passive: true });
+
+  /* ---------- convite para contratar (pop-up) ---------- */
+  const convite = $("#convite");
+  const CHAVE_CONVITE = "convite-visto";
+  const jaViu = () => { try { return sessionStorage.getItem(CHAVE_CONVITE) === "1"; } catch (e) { return false; } };
+  function conviteJaVisto() { try { sessionStorage.setItem(CHAVE_CONVITE, "1"); } catch (e) {} }
+  function mostrarConvite() {
+    if (jaViu() || P.editando || location.hash === "#editar" || !modal.hidden || !gaveta.hidden) return;
+    convite.hidden = false; document.body.classList.add("convite-aberto");
+    conviteJaVisto(); rastrear("popup-aberto", {});
+  }
+  function fecharConvite() { convite.hidden = true; document.body.classList.remove("convite-aberto"); }
+  let relogioConvite = null;
+  addEventListener("scroll", () => {
+    if (relogioConvite || jaViu() || scrollY < 60) return;
+    relogioConvite = setTimeout(mostrarConvite, 5000);
+  }, { passive: true });
+  $("#convite-fechar").addEventListener("click", () => { fecharConvite(); rastrear("popup-fechado", {}); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !convite.hidden) fecharConvite(); });
 
   P.mudarIdioma = (l) => {
     P.lang = l;

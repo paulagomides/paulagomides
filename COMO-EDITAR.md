@@ -108,3 +108,10 @@ Depois de editar, envie o arquivo pelo GitHub (**Add file → Upload files**).
 - [ ] Pelo menos 9 vídeos, sem marca d'água, variados.
 - [ ] Pacotes revisados (ou escondidos em **Seções**).
 - [ ] Botão de WhatsApp testado em outro aparelho, nos dois idiomas.
+
+## Letreiro e pop-up de contratação
+
+- **Letreiro** (faixa vinho embaixo da capa): no modo edição, abra **Contato e categorias → Letreiro**. A **frase de destaque** aparece primeiro, em itálico; as palavras de baixo (ex.: Review, Unboxing, Storytelling) aparecem em caixa alta depois dela.
+- **Pop-up "Vamos criar o próximo conteúdo da sua marca?"**: aparece uma vez por visita, 5 segundos depois que a pessoa começa a rolar a página. Ele lista os pacotes e leva para o WhatsApp com a mensagem do pacote escolhido. Não aparece no modo edição.
+  Para mudar o título ou o texto, edite `popupTitulo` e `popupTexto` em `conteudo.js`.
+  No Umami, os eventos são `popup-aberto`, `popup-fechado` e `whatsapp` com local `popup`.

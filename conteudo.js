@@ -8,14 +8,14 @@
    ===================================================================== */
 window.CONTEUDO = {
   "textos": {
+    "letreiroFrase": {
+      "pt": "Conteúdo real gera confiança",
+      "en": "Real content builds trust"
+    },
     "letreiro": [
       {
-        "pt": "Vídeos UGC",
-        "en": "UGC videos"
-      },
-      {
-        "pt": "Reviews",
-        "en": "Reviews"
+        "pt": "Review",
+        "en": "Review"
       },
       {
         "pt": "Unboxing",
@@ -24,14 +24,6 @@ window.CONTEUDO = {
       {
         "pt": "Storytelling",
         "en": "Storytelling"
-      },
-      {
-        "pt": "Vídeos para anúncios",
-        "en": "Ad creatives"
-      },
-      {
-        "pt": "Fotos de produto",
-        "en": "Product photos"
       }
     ],
     "sobreRotulo": {
@@ -93,6 +85,14 @@ window.CONTEUDO = {
     "pacoteBotao": {
       "pt": "Quero este pacote",
       "en": "I want this package"
+    },
+    "popupTitulo": {
+      "pt": "Vamos criar o próximo conteúdo da sua marca?",
+      "en": "Shall we create your brand’s next content?"
+    },
+    "popupTexto": {
+      "pt": "Escolha um pacote e me chame no WhatsApp para conversarmos.",
+      "en": "Pick a package and message me on WhatsApp so we can talk."
     }
   },
   "secoes": [
